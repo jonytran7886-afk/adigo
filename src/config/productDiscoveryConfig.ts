@@ -2,7 +2,9 @@ export type ProductEntryPoint =
   | 'hero_primary_cta'
   | 'hero_featured_product'
   | 'marketplace_product_card'
-  | 'floating_product_cta';
+  | 'floating_product_cta'
+  | 'qr_scan'
+  | 'direct_preorder_page';
 
 export interface SpotlightBreedItem {
   id: string;

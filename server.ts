@@ -7,6 +7,7 @@ import {
   handlePreorderSubmission,
   isGoogleSheetsConfigured,
 } from './server/preorderService.ts';
+import { resolveQrRedirectPath } from './src/config/qrConfig.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -65,6 +66,19 @@ async function startServer() {
       ok: true,
       configured: isGoogleSheetsConfigured(),
     });
+  });
+
+  app.get(['/qr', '/qr/:channel'], (req, res, next) => {
+    const rawSearch = req.originalUrl.includes('?')
+      ? req.originalUrl.slice(req.originalUrl.indexOf('?'))
+      : '';
+    const target = resolveQrRedirectPath(req.path, rawSearch);
+    if (!target) {
+      next();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.redirect(302, target);
   });
 
   app.post('/api/preorders', async (req, res) => {

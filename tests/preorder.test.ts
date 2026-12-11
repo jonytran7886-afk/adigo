@@ -27,6 +27,30 @@ test('Cloudflare routes return JSON instead of the SPA HTML', async () => {
   assert.equal(await (await worker.fetch(new Request('https://example.test/'), env)).text(), 'static asset');
 });
 
+test('dynamic QR short links redirect to mobile preorder page with tracking params', async () => {
+  const general = await worker.fetch(new Request('https://example.test/qr'), env);
+  assert.equal(general.status, 302);
+  assert.equal(general.headers.get('Cache-Control'), 'no-store');
+  const generalLoc = new URL(general.headers.get('Location') || '');
+  assert.equal(generalLoc.pathname, '/dat-mua');
+  assert.equal(generalLoc.searchParams.get('entry'), 'qr_scan');
+  assert.equal(generalLoc.searchParams.get('utm_source'), 'qr');
+  assert.equal(generalLoc.searchParams.get('utm_campaign'), 'qr_general');
+
+  const store = await worker.fetch(new Request('https://example.test/qr/diem-ban'), env);
+  assert.equal(store.status, 302);
+  const storeLoc = new URL(store.headers.get('Location') || '');
+  assert.equal(storeLoc.pathname, '/dat-mua');
+  assert.equal(storeLoc.searchParams.get('delivery'), 'store');
+  assert.equal(storeLoc.searchParams.get('utm_campaign'), 'qr_diem_ban');
+
+  const custom = await worker.fetch(new Request('https://example.test/qr/su-kien-t12'), env);
+  assert.equal(custom.status, 302);
+  const customLoc = new URL(custom.headers.get('Location') || '');
+  assert.equal(customLoc.pathname, '/dat-mua');
+  assert.equal(customLoc.searchParams.get('utm_campaign'), 'qr_su_kien_t12');
+});
+
 test('invalid, oversized and unconfigured requests fail without creating an order', async () => {
   assert.equal((await worker.fetch(post({}), env)).status, 400);
   assert.equal((await worker.fetch(post({ text: 'x'.repeat(17000) }), env)).status, 413);

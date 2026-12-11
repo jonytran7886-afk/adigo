@@ -95,9 +95,9 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               onClick={handleDecrement}
               disabled={disabled || value <= 1}
               aria-label="Giảm số lượng"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#142F63] hover:bg-[#EAF5FF] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#142F63] hover:bg-[#EAF5FF] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
-              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Minus className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <input
@@ -110,7 +110,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               onChange={handleInputChange}
               onBlur={handleBlur}
               aria-label="Số lượng đặt trước"
-              className="w-12 text-center font-display font-bold text-sm sm:text-[15px] text-[#112D52] tabular-nums bg-transparent focus:outline-none"
+              className="w-12 text-center font-display font-bold text-base sm:text-[15px] text-[#112D52] tabular-nums bg-transparent focus:outline-none"
             />
 
             <button
@@ -118,9 +118,9 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               onClick={handleIncrement}
               disabled={disabled || value >= max}
               aria-label="Tăng số lượng"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#142F63] hover:bg-[#EAF5FF] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#142F63] hover:bg-[#EAF5FF] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 

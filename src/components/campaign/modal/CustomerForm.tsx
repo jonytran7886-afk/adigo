@@ -65,7 +65,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               placeholder="Nhập họ và tên"
               autoComplete="name"
               aria-invalid={Boolean(errors.customerName)}
-              className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
+              className={`w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-xl bg-white border text-base sm:text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
                 errors.customerName
                   ? 'border-[#DC2626]'
                   : 'border-[#D4E3F1] focus:border-[#398441]'
@@ -104,7 +104,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               placeholder="Nhập số điện thoại"
               autoComplete="tel"
               aria-invalid={Boolean(errors.phone)}
-              className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border text-sm text-[#112D52] placeholder:text-[#8DA2B8] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
+              className={`w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-xl bg-white border text-base sm:text-sm text-[#112D52] placeholder:text-[#8DA2B8] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
                 errors.phone
                   ? 'border-[#DC2626]'
                   : 'border-[#D4E3F1] focus:border-[#398441]'
@@ -141,10 +141,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             value={values.address}
             onFocus={onFirstInteract}
             onChange={(e) => onFieldChange('address', e.target.value)}
-            placeholder="Nhập xã/phường, quận/huyện, tỉnh/thành"
+            placeholder="Xã/phường, quận/huyện, tỉnh/thành"
             autoComplete="street-address"
             aria-invalid={Boolean(errors.address)}
-            className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
+            className={`w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-xl bg-white border text-base sm:text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:ring-2 focus:ring-[#398441]/30 transition-colors ${
               errors.address
                 ? 'border-[#DC2626]'
                 : 'border-[#D4E3F1] focus:border-[#398441]'
@@ -196,7 +196,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             onFocus={onFirstInteract}
             onChange={(e) => onFieldChange('note', e.target.value)}
             placeholder="Thời gian nhận hàng hoặc yêu cầu khác..."
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#D4E3F1] text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:border-[#398441] focus:ring-2 focus:ring-[#398441]/30 transition-colors"
+            className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#D4E3F1] text-base sm:text-sm text-[#112D52] placeholder:text-[#8DA2B8] focus:outline-none focus:border-[#398441] focus:ring-2 focus:ring-[#398441]/30 transition-colors"
           />
         </div>
       </div>

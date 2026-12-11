@@ -40,7 +40,7 @@ export const DeliveryOptions: React.FC<DeliveryOptionsProps> = ({
               aria-checked={isActive}
               disabled={disabled}
               onClick={() => onChange(option.value)}
-              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer disabled:opacity-60 ${
+              className={`min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer disabled:opacity-60 ${
                 isActive
                   ? 'border-[#398441] bg-[#F0FDF4] shadow-[0_4px_12px_rgba(57,132,65,0.10)] text-[#112D52]'
                   : 'border-[#D4E3F1] bg-white hover:border-[#8BB6DE] text-[#455B73]'

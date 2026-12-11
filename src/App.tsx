@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { HeroSection } from './components/hero/HeroSection';
 import { ExploreSection } from './components/explore/ExploreSection';
@@ -13,6 +13,7 @@ import type { HeroModalMode } from './components/hero/HeroPreviewModal';
 import { SeoHead } from './components/seo/SeoHead';
 import { ConsentBanner } from './components/seo/ConsentBanner';
 import { HERO_CONFIG } from './config/heroConfig';
+import { resolveQrRedirectPath } from './config/qrConfig';
 import { trackEvent } from './utils/analytics';
 
 const HeroPreviewModal = lazy(() =>
@@ -21,7 +22,55 @@ const HeroPreviewModal = lazy(() =>
   }))
 );
 
+const StandalonePreorderPage = lazy(() =>
+  import('./components/campaign/StandalonePreorderPage').then(module => ({
+    default: module.StandalonePreorderPage,
+  }))
+);
+
+const QrKitPage = lazy(() =>
+  import('./components/campaign/QrKitPage').then(module => ({
+    default: module.QrKitPage,
+  }))
+);
+
+type AppRoute = 'home' | 'preorder' | 'qr-kit';
+
+function normalizeCurrentRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'home';
+
+  const { pathname, search } = window.location;
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  // Client-side resilient fallback if /qr or /qr/* reached SPA directly
+  const qrRedirect = resolveQrRedirectPath(cleanPath, search);
+  if (qrRedirect) {
+    window.history.replaceState({}, '', qrRedirect);
+    return 'preorder';
+  }
+
+  if (cleanPath === '/dat-mua' || cleanPath === '/preorder') {
+    return 'preorder';
+  }
+
+  if (cleanPath === '/qr-in-an') {
+    return 'qr-kit';
+  }
+
+  const params = new URLSearchParams(search);
+  if (params.get('preorder') === '1') {
+    const nextParams = new URLSearchParams(search);
+    nextParams.delete('preorder');
+    const qs = nextParams.toString();
+    window.history.replaceState({}, '', qs ? `/dat-mua?${qs}` : '/dat-mua');
+    return 'preorder';
+  }
+
+  return 'home';
+}
+
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => normalizeCurrentRoute());
   const [activeNav, setActiveNav] = useState<string>('explore');
   const [modalMode, setModalMode] = useState<HeroModalMode>(null);
   const [selectedTopic, setSelectedTopic] = useState<string | undefined>(undefined);
@@ -32,6 +81,25 @@ export default function App() {
   const trackedAppViewRef = useRef(false);
 
   useEffect(() => {
+    const handlePopState = () => {
+      setRoute(normalizeCurrentRoute());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToPath = useCallback((path: string) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(path, window.location.origin);
+    const qrRedirect = resolveQrRedirectPath(url.pathname, url.search);
+    const finalPath = qrRedirect || `${url.pathname}${url.search}`;
+    window.history.pushState({}, '', finalPath);
+    setRoute(normalizeCurrentRoute());
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    if (route !== 'home') return;
     const milestones = [25, 50, 75, 90];
     const onScroll = () => {
       const doc = document.documentElement;
@@ -48,9 +116,10 @@ export default function App() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [route]);
 
   useEffect(() => {
+    if (route !== 'home') return;
     const appEl = document.getElementById('app');
     if (!appEl || typeof IntersectionObserver === 'undefined') return;
 
@@ -69,7 +138,7 @@ export default function App() {
 
     observer.observe(appEl);
     return () => observer.disconnect();
-  }, []);
+  }, [route]);
 
   const scrollToSection = (sectionId: string) => {
     setActiveNav(sectionId);
@@ -122,6 +191,41 @@ export default function App() {
     setSelectedTopic('Hợp tác cùng ADIGO');
     setModalMode('register');
   };
+
+  if (route === 'preorder') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense
+          fallback={
+            <div className="min-h-[100dvh] bg-[#EDF6FF] flex items-center justify-center text-sm font-semibold text-[#142F63]">
+              Đang tải biểu mẫu đặt trước...
+            </div>
+          }
+        >
+          <StandalonePreorderPage onNavigateHome={() => navigateToPath('/')} />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
+
+  if (route === 'qr-kit') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense
+          fallback={
+            <div className="min-h-[100dvh] bg-[#EDF6FF] flex items-center justify-center text-sm font-semibold text-[#142F63]">
+              Đang tải bộ mã QR...
+            </div>
+          }
+        >
+          <QrKitPage
+            onNavigateHome={() => navigateToPath('/')}
+            onOpenOrderPage={(path) => navigateToPath(path)}
+          />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

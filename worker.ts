@@ -3,6 +3,7 @@ import {
   isGoogleSheetsConfigured,
   type PreorderEnvironment,
 } from './server/preorderService';
+import { resolveQrRedirectPath } from './src/config/qrConfig';
 
 interface WorkerEnvironment extends PreorderEnvironment {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -14,7 +15,18 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 
 export default {
   async fetch(request: Request, env: WorkerEnvironment): Promise<Response> {
-    const pathname = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    const qrRedirect = resolveQrRedirectPath(pathname, url.search);
+    if (qrRedirect) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: new URL(qrRedirect, url.origin).toString(),
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (pathname === '/api/preorders/health' && request.method === 'GET') {
       return json({ ok: true, configured: isGoogleSheetsConfigured(env) });
