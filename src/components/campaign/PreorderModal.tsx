@@ -55,13 +55,6 @@ export const PreorderModal: React.FC<PreorderModalProps> = ({
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!isSubmitting) {
-          onClose();
-        }
-        return;
-      }
-
       if (e.key !== 'Tab' || !dialogRef.current) return;
 
       const focusable = Array.from(
@@ -97,16 +90,12 @@ export const PreorderModal: React.FC<PreorderModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 lg:p-6 bg-[#06182C]/70 backdrop-blur-md"
       role="presentation"
-      onClick={() => {
-        if (!isSubmitting) onClose();
-      }}
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="preorder-modal-title"
-        onClick={(e) => e.stopPropagation()}
         className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[94dvh] max-w-none sm:max-w-[740px] lg:max-w-[1200px] rounded-none sm:rounded-[30px] overflow-hidden bg-[#F4F9FF] shadow-[0_32px_90px_rgba(6,24,44,0.45)] border-0 sm:border-2 sm:border-white/85 flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]"
       >
         {/* Top-Right Close Button */}
