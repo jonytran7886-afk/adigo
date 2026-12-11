@@ -1,9 +1,18 @@
+export interface PreorderItemPayload {
+  id: string;
+  sku?: string;
+  name: string;
+  quantity: number;
+  unit: string;
+}
+
 export interface PreorderRequestPayload {
   requestId: string;
   campaignId: string;
   productId: string;
   productName: string;
   productSpec: string;
+  items?: PreorderItemPayload[];
   quantity: number;
   unit: string;
   customerName: string;
@@ -213,14 +222,33 @@ export function validatePreorderPayload(
     };
   }
 
+  let sanitizedItems: PreorderItemPayload[] | undefined;
+  if (Array.isArray(body.items) && body.items.length > 0) {
+    sanitizedItems = body.items
+      .slice(0, 10)
+      .map((raw) => {
+        const entry = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+        const qty = Number(entry.quantity);
+        return {
+          id: cleanText(entry.id, 40),
+          sku: cleanText(entry.sku, 40) || undefined,
+          name: cleanText(entry.name, 80),
+          quantity: Number.isInteger(qty) ? qty : 0,
+          unit: cleanText(entry.unit, 20) || 'con',
+        };
+      })
+      .filter((item) => item.id && item.name && item.quantity > 0 && item.quantity <= 50);
+  }
+
   return {
     ok: true,
     data: {
       requestId,
       campaignId: cleanText(body.campaignId, 40) || 'CHICKEN-PREORDER',
-      productId: cleanText(body.productId, 40) || 'CHICKEN-WHOLE',
-      productName: cleanText(body.productName, 80) || 'Gà nguyên con',
-      productSpec: cleanText(body.productSpec, 60) || 'Nguyên con',
+      productId: cleanText(body.productId, 40) || 'GA-THIEN-THAO',
+      productName: cleanText(body.productName, 80) || 'Gà Thiên Thảo',
+      productSpec: cleanText(body.productSpec, 240) || 'Gà nguyên con',
+      items: sanitizedItems && sanitizedItems.length > 0 ? sanitizedItems : undefined,
       quantity,
       unit: cleanText(body.unit, 20) || 'con',
       customerName,
@@ -306,6 +334,8 @@ export async function handlePreorderSubmission(
     try {
       const payloadForSheet = {
         ...validated.data,
+        productName: sanitizeSheetFormula(validated.data.productName),
+        productSpec: sanitizeSheetFormula(validated.data.productSpec),
         customerName: sanitizeSheetFormula(validated.data.customerName),
         phone: sanitizeSheetFormula(validated.data.phone),
         address: sanitizeSheetFormula(validated.data.address),

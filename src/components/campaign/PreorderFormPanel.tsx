@@ -1,18 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ShoppingCart } from 'lucide-react';
-import { CampaignConfig, CampaignDeliveryOption } from '../../config/campaignConfig';
+import {
+  CampaignConfig,
+  CampaignDeliveryOption,
+  PreorderVariantId,
+} from '../../config/campaignConfig';
 import { ProductEntryPoint } from '../../config/productDiscoveryConfig';
 import {
   PreorderFormValues,
   PreorderSubmitSuccess,
+  PreorderVariantQuantities,
   extractUtmMetadata,
   generateRequestId,
+  getSelectedPreorderItems,
+  getTotalPreorderQuantity,
   submitPreorder,
   validatePreorderForm,
 } from '../../services/preorderService';
 import { trackEvent } from '../../utils/analytics';
 import { ProductCard } from './modal/ProductCard';
-import { QuantitySelector } from './modal/QuantitySelector';
 import { CustomerForm } from './modal/CustomerForm';
 import { OrderSummary } from './modal/OrderSummary';
 import { ConsentCheckbox } from './modal/ConsentCheckbox';
@@ -32,20 +38,35 @@ export interface PreorderFormPanelProps {
   onSubmittingChange?: (submitting: boolean) => void;
 }
 
+function createInitialVariantQuantities(
+  config: CampaignConfig,
+  initialQuantity?: number
+): PreorderVariantQuantities {
+  const safeDefaultWhole =
+    typeof initialQuantity === 'number' &&
+    Number.isInteger(initialQuantity) &&
+    initialQuantity >= 1
+      ? Math.min(config.product.maxQuantityPerOrder, initialQuantity)
+      : config.productVariants.find((v) => v.id === 'whole')?.defaultQuantity ?? 1;
+
+  return {
+    whole: safeDefaultWhole,
+    half: config.productVariants.find((v) => v.id === 'half')?.defaultQuantity ?? 0,
+    live: config.productVariants.find((v) => v.id === 'live')?.defaultQuantity ?? 0,
+  };
+}
+
 function createInitialValues(
   config: CampaignConfig,
   initialQuantity?: number,
   initialDeliveryMethod?: CampaignDeliveryOption['value']
 ): PreorderFormValues {
-  const safeQty =
-    typeof initialQuantity === 'number' &&
-    Number.isInteger(initialQuantity) &&
-    initialQuantity >= 1
-      ? Math.min(config.product.maxQuantityPerOrder, initialQuantity)
-      : 1;
+  const variantQuantities = createInitialVariantQuantities(config, initialQuantity);
+  const totalQty = Object.values(variantQuantities).reduce((sum, n) => sum + n, 0);
 
   return {
-    quantity: safeQty,
+    quantity: totalQty,
+    variantQuantities,
     customerName: '',
     phone: '',
     address: '',
@@ -93,6 +114,28 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
     onSubmittingChange?.(isSubmitting);
   }, [isSubmitting, onSubmittingChange]);
 
+  const variantQuantities: PreorderVariantQuantities = useMemo(
+    () =>
+      values.variantQuantities ||
+      createInitialVariantQuantities(config, values.quantity),
+    [values.variantQuantities, values.quantity, config]
+  );
+
+  const selectedItems = useMemo(
+    () =>
+      getSelectedPreorderItems(
+        variantQuantities,
+        config.productVariants,
+        values.quantity
+      ),
+    [variantQuantities, config.productVariants, values.quantity]
+  );
+
+  const totalQuantity = useMemo(
+    () => getTotalPreorderQuantity(values),
+    [values]
+  );
+
   const handleFirstInteract = () => {
     if (hasStartedFormRef.current) return;
     hasStartedFormRef.current = true;
@@ -123,15 +166,55 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
     }
   };
 
-  const handleQuantityChange = (nextQuantity: number) => {
+  const handleVariantQuantityChange = (
+    variantId: PreorderVariantId,
+    nextQty: number
+  ) => {
     handleFirstInteract();
-    handleFieldChange('quantity', nextQuantity);
-    trackEvent('preorder_quantity_change', {
-      entry_point: entryPoint,
-      campaign_id: config.campaignId,
-      product_id: config.product.id,
-      quantity: nextQuantity,
+    const clamped = Math.max(0, Math.min(config.product.maxQuantityPerOrder, nextQty));
+    requestIdRef.current = generateRequestId();
+
+    setValues((prev) => {
+      const currentMap =
+        prev.variantQuantities ||
+        createInitialVariantQuantities(config, prev.quantity);
+      const otherTotal = Object.entries(currentMap).reduce(
+        (sum, [key, qty]) => (key === variantId ? sum : sum + qty),
+        0
+      );
+      const allowedForVariant = Math.max(
+        0,
+        Math.min(clamped, config.product.maxQuantityPerOrder - otherTotal)
+      );
+      const nextMap: PreorderVariantQuantities = {
+        ...currentMap,
+        [variantId]: allowedForVariant,
+      };
+      const nextTotal = otherTotal + allowedForVariant;
+
+      trackEvent('preorder_quantity_change', {
+        entry_point: entryPoint,
+        campaign_id: config.campaignId,
+        product_id: config.product.id,
+        variant_id: variantId,
+        quantity: nextTotal,
+      });
+
+      return {
+        ...prev,
+        variantQuantities: nextMap,
+        quantity: nextTotal,
+      };
     });
+
+    setSubmitError('');
+    if (fieldErrors.quantity) {
+      setFieldErrors((prev) => {
+        const copy = { ...prev };
+        delete copy.quantity;
+        return copy;
+      });
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -160,7 +243,8 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
       entry_point: entryPoint,
       campaign_id: config.campaignId,
       product_id: config.product.id,
-      quantity: values.quantity,
+      quantity: totalQuantity,
+      variant_count: selectedItems.length,
       delivery_method: values.deliveryMethod,
       utm_source: utm.utmSource || undefined,
       utm_medium: utm.utmMedium || undefined,
@@ -190,7 +274,7 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
       entry_point: entryPoint,
       campaign_id: config.campaignId,
       product_id: config.product.id,
-      quantity: values.quantity,
+      quantity: totalQuantity,
       utm_source: utm.utmSource || undefined,
       utm_medium: utm.utmMedium || undefined,
       utm_campaign: utm.utmCampaign || undefined,
@@ -210,7 +294,7 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
           config={config}
           orderCode={successData.orderCode}
           customerName={values.customerName.trim()}
-          quantity={values.quantity}
+          selectedItems={selectedItems}
           status={successData.status}
           onClose={onCompleteAction}
         />
@@ -227,8 +311,8 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
       <div
         className={
           variant === 'page'
-            ? 'p-4 sm:p-6 lg:px-8 lg:pt-7 lg:pb-4 space-y-4 sm:space-y-5'
-            : 'p-5 sm:p-6 lg:px-8 lg:pt-6 lg:pb-4 space-y-4'
+            ? 'p-4 sm:p-6 lg:px-7 lg:pt-6 lg:pb-4 space-y-4'
+            : 'p-4 sm:p-5 lg:px-7 lg:pt-5 lg:pb-3 space-y-3.5'
         }
       >
         {/* Form Header */}
@@ -248,38 +332,42 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
               ) : (
                 <h2
                   id={headingId}
-                  className="font-display font-extrabold text-xl sm:text-2xl text-[#112D52] leading-tight tracking-tight"
+                  className="font-display font-extrabold text-xl sm:text-[22px] text-[#112D52] leading-tight tracking-tight"
                 >
                   {config.formCopy.title}
                 </h2>
               )}
-              <p className="text-xs sm:text-[13.5px] text-[#52677D] mt-0.5">
+              <p className="text-xs sm:text-[13px] text-[#52677D] mt-0.5">
                 {config.formCopy.subtitle}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Part 01 — Product & Quantity */}
-        <section aria-label="Phần 1: Sản phẩm đặt trước">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-5 h-5 rounded-full bg-[#2F8E3B] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-              1
+        {/* Part 01 — Multi-Format Selection */}
+        <section aria-label="Phần 1: Lựa chọn quy cách">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-[#2F8E3B] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                1
+              </span>
+              <h2 className="font-display font-bold text-sm sm:text-[15px] text-[#112D52]">
+                {config.formCopy.productSectionTitle}
+              </h2>
+            </div>
+            <span className="text-[11.5px] text-[#52677D]">
+              {config.formCopy.productSectionHint}
             </span>
-            <h2 className="font-display font-bold text-sm sm:text-[15px] text-[#112D52]">
-              {config.formCopy.productSectionTitle}
-            </h2>
           </div>
 
-          <ProductCard config={config} />
-
-          <QuantitySelector
-            value={values.quantity}
-            unit={config.product.unit}
-            max={config.product.maxQuantityPerOrder}
+          <ProductCard
+            variants={config.productVariants}
+            quantities={variantQuantities}
+            totalQuantity={totalQuantity}
+            maxTotalQuantity={config.product.maxQuantityPerOrder}
             disabled={isSubmitting}
             error={fieldErrors.quantity}
-            onChange={handleQuantityChange}
+            onQuantityChange={handleVariantQuantityChange}
           />
         </section>
 
@@ -304,8 +392,8 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
           />
         </section>
 
-        {/* Part 03 — Summary */}
-        <OrderSummary config={config} quantity={values.quantity} />
+        {/* Part 03 — Order Summary */}
+        <OrderSummary config={config} selectedItems={selectedItems} />
 
         {/* Part 04 — Privacy Consent */}
         <ConsentCheckbox
@@ -332,8 +420,8 @@ export const PreorderFormPanel: React.FC<PreorderFormPanelProps> = ({
       <div
         className={
           variant === 'page'
-            ? 'sticky bottom-0 z-30 bg-[#F7FBFF]/95 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none border-t border-[#DCEAF6] lg:border-t-0 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pt-1 lg:pb-6 shadow-[0_-8px_24px_rgba(17,45,82,0.06)] lg:shadow-none'
-            : 'sticky bottom-0 z-20 bg-[#F7FBFF]/95 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none border-t border-[#E1EDF8] lg:border-t-0 px-5 py-3.5 sm:px-6 lg:px-8 lg:pt-1 lg:pb-6'
+            ? 'sticky bottom-0 z-30 bg-[#F7FBFF]/95 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none border-t border-[#DCEAF6] lg:border-t-0 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pt-1 lg:pb-6 shadow-[0_-8px_24px_rgba(17,45,82,0.06)] lg:shadow-none'
+            : 'sticky bottom-0 z-20 bg-[#F7FBFF]/95 backdrop-blur-md border-t border-[#E1EDF8] px-4 py-3 sm:px-5 lg:px-7 lg:py-3.5'
         }
       >
         <SubmitButton

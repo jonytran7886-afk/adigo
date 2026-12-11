@@ -72,8 +72,8 @@ export const StandalonePreorderPage: React.FC<StandalonePreorderPageProps> = ({
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[linear-gradient(155deg,#EDF6FF_0%,#E3F2FD_48%,#E5F7EC_100%)] text-[#112D52]">
       <SeoHead
-        title="Đặt mua gà thịt Organic Việt Nam | ADIGO"
-        description="Đặt trước sản phẩm gà thịt nuôi dưỡng theo mô hình thảo dược từ Organic Việt Nam trên nền tảng ADIGO. Nhanh chóng, thuận tiện trên điện thoại."
+        title="Đặt trước Gà Thiên Thảo – Organic Việt Nam | ADIGO"
+        description="Đặt trước Gà Thiên Thảo (giống Gà Kiến) nuôi dưỡng theo mô hình thảo dược từ Organic Việt Nam trên nền tảng ADIGO. Đa dạng quy cách: nguyên con, 1/2 con và gà sống."
         pathname="/dat-mua"
       />
 
@@ -148,10 +148,14 @@ export const StandalonePreorderPage: React.FC<StandalonePreorderPageProps> = ({
                   <p className="text-[11px] font-bold tracking-tight text-[#D9F99D]">
                     {modalPreviewContent.eyebrow}
                   </p>
-                  <p className="mt-0.5 font-display font-extrabold text-[26px] sm:text-[30px] leading-tight tracking-[-0.02em] text-white">
+                  <p className="mt-0.5 font-display font-extrabold text-[24px] sm:text-[28px] leading-tight tracking-[-0.02em] text-white">
                     {modalPreviewContent.headline}
                   </p>
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#ECFDF5] leading-snug">
+                  <p className="mt-0.5 text-xs text-[#D1FAE5]">
+                    {modalPreviewContent.breedLabel}:{' '}
+                    <strong className="text-white">{modalPreviewContent.breedValue}</strong>
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#ECFDF5] leading-snug">
                     <Leaf
                       className="w-3.5 h-3.5 text-[#BEF264] shrink-0"
                       aria-hidden="true"
@@ -160,10 +164,10 @@ export const StandalonePreorderPage: React.FC<StandalonePreorderPageProps> = ({
                   </p>
                 </div>
 
-                <div className="w-[104px] h-[74px] sm:w-[132px] sm:h-[88px] rounded-2xl overflow-hidden border-2 border-white/80 shadow-md bg-[#F7EFE4] shrink-0">
+                <div className="w-[104px] h-[76px] sm:w-[132px] sm:h-[90px] rounded-2xl overflow-hidden border-2 border-white/80 shadow-md bg-[#F7EFE4] shrink-0">
                   <ResponsiveImage
-                    src={modalAssets.chickenPhoto}
-                    alt="Gà thịt Organic Việt Nam trên đồng cỏ thảo dược"
+                    src={modalAssets.roosterPhoto}
+                    alt="Gà Kiến tại vùng nuôi Organic Việt Nam"
                     width={320}
                     height={210}
                     decoding="async"

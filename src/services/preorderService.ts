@@ -1,7 +1,22 @@
-import { CAMPAIGN_CONFIG } from '../config/campaignConfig';
+import {
+  CAMPAIGN_CONFIG,
+  CampaignProductVariant,
+  PreorderVariantId,
+} from '../config/campaignConfig';
+
+export type PreorderVariantQuantities = Record<PreorderVariantId, number>;
+
+export interface PreorderSelectedItem {
+  id: PreorderVariantId;
+  sku: string;
+  name: string;
+  quantity: number;
+  unit: string;
+}
 
 export interface PreorderFormValues {
   quantity: number;
+  variantQuantities?: PreorderVariantQuantities;
   customerName: string;
   phone: string;
   address: string;
@@ -30,6 +45,61 @@ export interface UtmMetadata {
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
+}
+
+export function getSelectedPreorderItems(
+  variantQuantities: PreorderVariantQuantities | undefined,
+  variants: CampaignProductVariant[] = CAMPAIGN_CONFIG.productVariants,
+  fallbackQuantity = 0
+): PreorderSelectedItem[] {
+  if (variantQuantities) {
+    return variants
+      .map((variant) => ({
+        id: variant.id,
+        sku: variant.sku,
+        name: variant.name,
+        quantity: Number(variantQuantities[variant.id] || 0),
+        unit: variant.unit,
+      }))
+      .filter((item) => Number.isInteger(item.quantity) && item.quantity > 0);
+  }
+
+  if (Number.isInteger(fallbackQuantity) && fallbackQuantity > 0 && variants[0]) {
+    return [
+      {
+        id: variants[0].id,
+        sku: variants[0].sku,
+        name: variants[0].name,
+        quantity: fallbackQuantity,
+        unit: variants[0].unit,
+      },
+    ];
+  }
+
+  return [];
+}
+
+export function getTotalPreorderQuantity(
+  values: Pick<PreorderFormValues, 'quantity' | 'variantQuantities'>
+): number {
+  if (values.variantQuantities) {
+    return Object.values(values.variantQuantities).reduce(
+      (sum, qty) => sum + (Number.isFinite(qty) ? qty : 0),
+      0
+    );
+  }
+  return values.quantity;
+}
+
+export function formatSelectedSpecsSummary(items: PreorderSelectedItem[]): string {
+  if (!items.length) return CAMPAIGN_CONFIG.product.spec;
+  return items.map((item) => `${item.name} (${item.quantity} ${item.unit})`).join(', ');
+}
+
+export function resolveOrderUnit(items: PreorderSelectedItem[]): string {
+  if (!items.length) return CAMPAIGN_CONFIG.product.unit;
+  const uniqueUnits = new Set(items.map((item) => item.unit));
+  return uniqueUnits.size === 1 ? items[0].unit : 'sản phẩm';
 }
 
 export function extractUtmMetadata(): UtmMetadata {
@@ -71,6 +141,25 @@ export function validatePreorderForm(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
+  const totalQuantity = getTotalPreorderQuantity(values);
+  if (values.variantQuantities) {
+    const hasInvalidEntry = Object.values(values.variantQuantities).some(
+      (qty) => !Number.isFinite(qty) || !Number.isInteger(qty) || qty < 0
+    );
+    if (hasInvalidEntry || totalQuantity < 1) {
+      errors.quantity = 'Vui lòng chọn ít nhất 1 quy cách Gà Thiên Thảo.';
+    } else if (totalQuantity > CAMPAIGN_CONFIG.product.maxQuantityPerOrder) {
+      errors.quantity = `Tổng số lượng đặt trước không vượt quá ${CAMPAIGN_CONFIG.product.maxQuantityPerOrder} sản phẩm mỗi đơn.`;
+    }
+  } else if (
+    !Number.isFinite(values.quantity) ||
+    !Number.isInteger(values.quantity) ||
+    values.quantity < 1 ||
+    values.quantity > CAMPAIGN_CONFIG.product.maxQuantityPerOrder
+  ) {
+    errors.quantity = `Số lượng phải là số nguyên từ 1 đến ${CAMPAIGN_CONFIG.product.maxQuantityPerOrder} ${CAMPAIGN_CONFIG.product.unit}.`;
+  }
+
   const trimmedName = values.customerName.trim();
   if (trimmedName.length < 2) {
     errors.customerName = 'Vui lòng nhập họ và tên (tối thiểu 2 ký tự).';
@@ -91,15 +180,6 @@ export function validatePreorderForm(
     errors.address = 'Địa chỉ nhận hàng không vượt quá 240 ký tự.';
   }
 
-  if (
-    !Number.isFinite(values.quantity) ||
-    !Number.isInteger(values.quantity) ||
-    values.quantity < 1 ||
-    values.quantity > CAMPAIGN_CONFIG.product.maxQuantityPerOrder
-  ) {
-    errors.quantity = `Số lượng phải là số nguyên từ 1 đến ${CAMPAIGN_CONFIG.product.maxQuantityPerOrder} ${CAMPAIGN_CONFIG.product.unit}.`;
-  }
-
   if (!values.privacyAccepted) {
     errors.privacyAccepted =
       'Vui lòng đồng ý với Chính sách bảo mật để xác nhận đặt trước.';
@@ -114,15 +194,24 @@ export async function submitPreorder(
   entryPoint?: string
 ): Promise<PreorderSubmitSuccess | PreorderSubmitFailure> {
   const utm = extractUtmMetadata();
+  const selectedItems = getSelectedPreorderItems(
+    values.variantQuantities,
+    CAMPAIGN_CONFIG.productVariants,
+    values.quantity
+  );
+  const totalQuantity = getTotalPreorderQuantity(values);
+  const formattedSpec = formatSelectedSpecsSummary(selectedItems);
+  const orderUnit = resolveOrderUnit(selectedItems);
 
   const body = {
     requestId,
     campaignId: CAMPAIGN_CONFIG.campaignId,
     productId: CAMPAIGN_CONFIG.product.id,
     productName: CAMPAIGN_CONFIG.product.name,
-    productSpec: CAMPAIGN_CONFIG.product.spec,
-    quantity: values.quantity,
-    unit: CAMPAIGN_CONFIG.product.unit,
+    productSpec: formattedSpec,
+    items: selectedItems,
+    quantity: totalQuantity,
+    unit: orderUnit,
     customerName: values.customerName.trim(),
     phone: normalizePhoneInput(values.phone),
     address: values.address.trim(),

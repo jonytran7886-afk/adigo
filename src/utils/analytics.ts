@@ -22,7 +22,9 @@ export type AdigoAnalyticsEvent =
   | 'preorder_form_start'
   | 'preorder_quantity_change'
   | 'preorder_form_submit'
-  | 'preorder_submit_error';
+  | 'preorder_submit_error'
+  | 'footer_qr_direct_open'
+  | 'footer_qr_kit_click';
 
 const CONSENT_STORAGE_KEY = 'adigo_analytics_consent_v1';
 const PII_KEYS = new Set([

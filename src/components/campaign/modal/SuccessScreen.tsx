@@ -1,12 +1,13 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CampaignConfig } from '../../../config/campaignConfig';
+import { PreorderSelectedItem } from '../../../services/preorderService';
 
 interface SuccessScreenProps {
   config: CampaignConfig;
   orderCode: string;
   customerName: string;
-  quantity: number;
+  selectedItems: PreorderSelectedItem[];
   status: string;
   onClose: () => void;
 }
@@ -15,7 +16,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   config,
   orderCode,
   customerName,
-  quantity,
+  selectedItems,
   status,
   onClose,
 }) => {
@@ -48,19 +49,25 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
 
         <div className="flex items-center justify-between gap-3 text-xs sm:text-[13px]">
           <span className="text-[#52677D]">Sản phẩm</span>
-          <span className="font-bold text-[#112D52] text-right">{config.product.name}</span>
+          <span className="font-bold text-[#112D52] text-right">
+            {config.product.name} ({config.product.breedLabel})
+          </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 text-xs sm:text-[13px]">
-          <span className="text-[#52677D]">Số lượng đã đặt</span>
-          <span className="font-bold text-[#112D52] tabular-nums">
-            {quantity} {config.product.unit}
-          </span>
+        <div className="flex items-start justify-between gap-3 text-xs sm:text-[13px]">
+          <span className="text-[#52677D] shrink-0">Quy cách đã chọn</span>
+          <div className="text-right space-y-0.5 tabular-nums">
+            {selectedItems.map((item) => (
+              <p key={item.id} className="font-bold text-[#112D52]">
+                {item.name}: {item.quantity} {item.unit}
+              </p>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-3 text-xs sm:text-[13px] pt-1 border-t border-[#EBF2F8]">
           <span className="text-[#52677D]">Trạng thái</span>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-bold">
+          <span className="font-bold text-[#1E7A34]">
             {status || 'Chờ xác nhận'}
           </span>
         </div>

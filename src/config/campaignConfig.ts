@@ -1,4 +1,4 @@
-export type CampaignHighlightIcon = 'leaf' | 'shield' | 'utensils';
+export type CampaignHighlightIcon = 'award' | 'leaf' | 'layers' | 'shield' | 'utensils';
 export type DeliveryOptionIcon = 'truck' | 'store' | 'phone';
 
 export interface CampaignHighlight {
@@ -14,9 +14,23 @@ export interface CampaignDeliveryOption {
   iconName: DeliveryOptionIcon;
 }
 
+export type PreorderVariantId = 'whole' | 'half' | 'live';
+
+export interface CampaignProductVariant {
+  id: PreorderVariantId;
+  sku: string;
+  name: string;
+  shortDescription: string;
+  unit: string;
+  image: string;
+  imageAlt: string;
+  defaultQuantity: number;
+}
+
 export interface CampaignProductConfig {
   id: string;
   name: string;
+  breedLabel: string;
   spec: string;
   shortDescription: string;
   unit: string;
@@ -50,6 +64,8 @@ export interface CampaignConfig {
   modalPreviewContent: {
     eyebrow: string;
     headline: string;
+    breedLabel: string;
+    breedValue: string;
     subheadline: string;
     tagline: string;
     highlights: CampaignHighlight[];
@@ -65,16 +81,22 @@ export interface CampaignConfig {
   };
   modalAssets: {
     chickenPhoto: string;
+    roosterPhoto: string;
+    roosterCaption: string;
+    henPhoto: string;
+    henCaption: string;
     farmLandscape: string;
     farmCaption: string;
     productCardThumbnail: string;
   };
   product: CampaignProductConfig;
+  productVariants: CampaignProductVariant[];
   deliveryOptions: CampaignDeliveryOption[];
   formCopy: {
     title: string;
     subtitle: string;
     productSectionTitle: string;
+    productSectionHint: string;
     customerSectionTitle: string;
     summaryTitle: string;
     consentLabel: string;
@@ -106,25 +128,27 @@ export const CAMPAIGN_CONFIG: CampaignConfig = {
   },
   bannerContent: {
     eyebrow: 'Sản phẩm từ Organic Việt Nam',
-    headline: 'Gà thịt',
+    headline: 'GÀ THIÊN THẢO',
     subheadline: 'Được nuôi dưỡng theo mô hình thảo dược',
     tagline: 'Từ vùng nuôi đến bàn ăn gia đình',
     highlights: [
-      { id: 'natural', iconName: 'leaf', label: 'Chăn nuôi tự nhiên' },
-      { id: 'controlled', iconName: 'shield', label: 'Kiểm soát chặt chẽ' },
-      { id: 'fresh', iconName: 'utensils', label: 'Thịt gà tươi thơm ngon' },
+      { id: 'breed', iconName: 'award', label: 'Giống gà Kiến' },
+      { id: 'herbal-model', iconName: 'leaf', label: 'Mô hình thảo dược' },
+      { id: 'multi-spec', iconName: 'layers', label: 'Đa dạng quy cách' },
     ],
     ctaLabel: 'Đặt trước ngay',
   },
   modalPreviewContent: {
     eyebrow: 'Sản phẩm từ Organic Việt Nam',
-    headline: 'Gà thịt',
+    headline: 'GÀ THIÊN THẢO',
+    breedLabel: 'Giống gà',
+    breedValue: 'Gà Kiến',
     subheadline: 'Được nuôi dưỡng theo mô hình thảo dược',
     tagline: 'Từ vùng nuôi đến bàn ăn gia đình.',
     highlights: [
-      { id: 'natural', iconName: 'leaf', label: 'Chăn nuôi tự nhiên' },
-      { id: 'controlled', iconName: 'shield', label: 'Kiểm soát chặt chẽ' },
-      { id: 'fresh', iconName: 'utensils', label: 'Thịt gà tươi thơm ngon' },
+      { id: 'breed', iconName: 'award', label: 'Giống gà Kiến' },
+      { id: 'herbal-model', iconName: 'leaf', label: 'Mô hình thảo dược' },
+      { id: 'multi-spec', iconName: 'layers', label: 'Đa dạng quy cách' },
     ],
   },
   bannerMedia: {
@@ -132,29 +156,66 @@ export const CAMPAIGN_CONFIG: CampaignConfig = {
     desktopFallback: '/src/assets/images/breed_ga_kien_1795658558247.jpg',
     mobileWebp: '',
     mobileFallback: '',
-    alt: 'Con gà trên đồng cỏ tại vùng nuôi thảo dược Organic Việt Nam',
+    alt: 'Gà Kiến trên đồng cỏ tại vùng nuôi Organic Việt Nam',
     width: 1376,
     height: 768,
   },
   modalAssets: {
     chickenPhoto: '/src/assets/images/breed_ga_kien_1795658558247.webp',
+    roosterPhoto: '/src/assets/images/breed_ga_kien_1795658558247.webp',
+    roosterCaption: 'Gà Kiến trống',
+    henPhoto: '/src/assets/images/ga_kien_mai_1796958862214.webp',
+    henCaption: 'Gà Kiến mái',
     farmLandscape: '/src/assets/images/herbal_chicken_farm_1795655112377.webp',
-    farmCaption: 'Vùng nuôi thảo dược',
-    productCardThumbnail: '/src/assets/images/breed_ga_kien_1795658558247.webp',
+    farmCaption: 'Vùng nuôi Organic Việt Nam',
+    productCardThumbnail: '/src/assets/images/chicken_whole_vacuum_pack_1795655111694.webp',
   },
   product: {
-    id: 'CHICKEN-WHOLE',
-    name: 'Gà nguyên con',
-    spec: 'Nguyên con',
-    shortDescription: 'Gà thịt tươi, đóng gói nguyên con',
+    id: 'GA-THIEN-THAO',
+    name: 'Gà Thiên Thảo',
+    breedLabel: 'Giống gà Kiến',
+    spec: 'Gà nguyên con',
+    shortDescription: 'Gà được làm sạch, đóng gói nguyên con.',
     unit: 'con',
-    expectedWeightLabel: 'Quy cách nguyên con tiêu chuẩn',
+    expectedWeightLabel: 'Đa dạng quy cách',
     estimatedWeightKg: null,
     unitPrice: null,
     showPricingEstimate: false,
-    pricePendingText: 'Sẽ được thông báo khi xác nhận',
+    pricePendingText: 'Sẽ được thông báo khi xác nhận đơn hàng',
     maxQuantityPerOrder: 50,
   },
+  productVariants: [
+    {
+      id: 'whole',
+      sku: 'GTT-WHOLE',
+      name: 'Gà nguyên con',
+      shortDescription: 'Gà được làm sạch, đóng gói nguyên con.',
+      unit: 'con',
+      image: '/src/assets/images/chicken_whole_vacuum_pack_1795655111694.webp',
+      imageAlt: 'Gà Thiên Thảo nguyên con đã làm sạch, đóng gói nguyên con',
+      defaultQuantity: 1,
+    },
+    {
+      id: 'half',
+      sku: 'GTT-HALF',
+      name: 'Gà 1/2 con',
+      shortDescription: 'Gà được làm sạch, chia nửa con, gồm đùi, cánh và lườn.',
+      unit: 'phần',
+      image: '/src/assets/images/ga_thien_thao_half_cut_1796958861590.webp',
+      imageAlt: 'Gà Thiên Thảo 1/2 con đã làm sạch gồm đùi, cánh và lườn',
+      defaultQuantity: 0,
+    },
+    {
+      id: 'live',
+      sku: 'GTT-LIVE',
+      name: 'Gà sống nguyên con',
+      shortDescription: 'Gà Kiến chưa qua sơ chế.',
+      unit: 'con',
+      image: '/src/assets/images/breed_ga_kien_1795658558247.webp',
+      imageAlt: 'Gà Kiến sống nguyên con chưa qua sơ chế',
+      defaultQuantity: 0,
+    },
+  ],
   deliveryOptions: [
     {
       id: 'delivery',
@@ -176,9 +237,10 @@ export const CAMPAIGN_CONFIG: CampaignConfig = {
     },
   ],
   formCopy: {
-    title: 'Đặt trước sản phẩm gà thịt',
-    subtitle: 'Đăng ký ngay để nhận gà thịt từ Organic Việt Nam.',
-    productSectionTitle: 'Sản phẩm hiện có',
+    title: 'Đặt trước Gà Thiên Thảo',
+    subtitle: 'Lựa chọn quy cách phù hợp với nhu cầu sử dụng của bạn.',
+    productSectionTitle: 'Lựa chọn quy cách',
+    productSectionHint: 'Có thể chọn nhiều quy cách',
     customerSectionTitle: 'Thông tin đặt hàng',
     summaryTitle: 'Thông tin đặt trước',
     consentLabel:
@@ -195,7 +257,7 @@ export const CAMPAIGN_CONFIG: CampaignConfig = {
   successCopy: {
     title: 'Đặt trước thành công!',
     message:
-      'Cảm ơn bạn đã đăng ký đặt trước sản phẩm. Đội ngũ Organic Việt Nam sẽ liên hệ để xác nhận thông tin, giá bán và thời gian nhận hàng.',
+      'Cảm ơn quý khách đã đặt trước Gà Thiên Thảo. Đội ngũ ADIGO sẽ liên hệ để xác nhận thông tin và thời gian nhận hàng.',
     ctaLabel: 'Tiếp tục khám phá ADIGO',
   },
   apiEndpoint: '/api/preorders',

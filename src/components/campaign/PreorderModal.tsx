@@ -107,7 +107,7 @@ export const PreorderModal: React.FC<PreorderModalProps> = ({
         aria-modal="true"
         aria-labelledby="preorder-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] max-w-none sm:max-w-[740px] lg:max-w-[1200px] rounded-none sm:rounded-[30px] overflow-hidden bg-[#F4F9FF] shadow-[0_32px_90px_rgba(6,24,44,0.45)] border-0 sm:border-2 sm:border-white/85 flex flex-col lg:grid lg:grid-cols-12"
+        className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[94dvh] max-w-none sm:max-w-[740px] lg:max-w-[1200px] rounded-none sm:rounded-[30px] overflow-hidden bg-[#F4F9FF] shadow-[0_32px_90px_rgba(6,24,44,0.45)] border-0 sm:border-2 sm:border-white/85 flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]"
       >
         {/* Top-Right Close Button */}
         <button
@@ -122,13 +122,13 @@ export const PreorderModal: React.FC<PreorderModalProps> = ({
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        {/* Left 45% (5 / 12 cols on desktop) — Product Preview; Compact top on mobile */}
-        <div className="lg:col-span-5 shrink-0 lg:overflow-y-auto max-h-[34dvh] sm:max-h-[38dvh] lg:max-h-none overflow-y-auto no-scrollbar">
+        {/* Left 42% (5 / 12 cols on desktop) — Product Preview; Compact top on mobile */}
+        <div className="lg:col-span-5 lg:min-h-0 shrink-0 max-h-[34dvh] sm:max-h-[38dvh] lg:max-h-none overflow-y-auto no-scrollbar">
           <ProductPreview config={config} />
         </div>
 
-        {/* Right 55% (7 / 12 cols on desktop) — Form / Success Screen */}
-        <div className="lg:col-span-7 flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#FFFFFF] via-[#F7FBFF] to-[#EEF7FF] overflow-y-auto">
+        {/* Right 58% (7 / 12 cols on desktop) — Form / Success Screen */}
+        <div className="lg:col-span-7 lg:min-h-0 flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#FFFFFF] via-[#F7FBFF] to-[#EEF7FF] overflow-y-auto">
           <PreorderFormPanel
             config={config}
             entryPoint={entryPoint}

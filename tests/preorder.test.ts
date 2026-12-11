@@ -89,3 +89,42 @@ test('frontend handles HTML fallback and does not accept an empty success respon
     assert.equal((await submitPreorder(values, 'adg_test_frontend')).ok, false);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test('multi-format Gà Thiên Thảo preorder validates and forwards itemized spec summary', async () => {
+  const { validatePreorderForm } = await import('../src/services/preorderService');
+  const emptyOrder = {
+    ...values,
+    quantity: 0,
+    variantQuantities: { whole: 0, half: 0, live: 0 },
+  };
+  assert.ok(validatePreorderForm(emptyOrder).quantity);
+
+  const multiOrder = {
+    ...values,
+    quantity: 4,
+    variantQuantities: { whole: 1, half: 2, live: 1 },
+  };
+  assert.deepEqual(validatePreorderForm(multiOrder), {});
+
+  const originalFetch = globalThis.fetch;
+  const capturedBodies: Record<string, unknown>[] = [];
+  globalThis.fetch = async (_input, init) => {
+    capturedBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+    return Response.json({ ok: true, orderCode: 'GTT-001', registeredAt: '2026-12-10', status: 'Chờ xác nhận' });
+  };
+  try {
+    const res = await submitPreorder(multiOrder, 'adg_test_multi_001', 'hero_cta');
+    assert.equal(res.ok, true);
+    const capturedBody = capturedBodies[0];
+    assert.ok(capturedBody);
+    assert.equal(capturedBody.productName, 'Gà Thiên Thảo');
+    assert.equal(
+      capturedBody.productSpec,
+      'Gà nguyên con (1 con), Gà 1/2 con (2 phần), Gà sống nguyên con (1 con)'
+    );
+    assert.equal(capturedBody.quantity, 4);
+    assert.equal(capturedBody.unit, 'sản phẩm');
+    assert.equal(Array.isArray(capturedBody.items), true);
+    assert.equal((capturedBody.items as unknown[]).length, 3);
+  } finally { globalThis.fetch = originalFetch; }
+});

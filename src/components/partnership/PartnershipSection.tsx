@@ -12,12 +12,14 @@ interface PartnershipSectionProps {
   onPartnerCta: () => void;
   onExploreApp: () => void;
   onOpenConsentSettings?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const PartnershipSection: React.FC<PartnershipSectionProps> = ({
   onPartnerCta,
   onExploreApp,
   onOpenConsentSettings,
+  onNavigate,
 }) => {
   return (
     <section
@@ -50,6 +52,7 @@ export const PartnershipSection: React.FC<PartnershipSectionProps> = ({
         onPartnerCta={onPartnerCta}
         onExploreApp={onExploreApp}
         onOpenConsentSettings={onOpenConsentSettings}
+        onNavigate={onNavigate}
       />
     </section>
   );

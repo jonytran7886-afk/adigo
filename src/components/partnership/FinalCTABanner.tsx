@@ -10,17 +10,20 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../hero/Header/BrandLogo';
 import { PARTNERSHIP_CONFIG } from '../../config/partnershipConfig';
+import { FooterQrBlock } from './FooterQrBlock';
 
 interface FinalCTABannerProps {
   onPartnerCta: () => void;
   onExploreApp: () => void;
   onOpenConsentSettings?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const FinalCTABanner: React.FC<FinalCTABannerProps> = ({
   onPartnerCta,
   onExploreApp,
   onOpenConsentSettings,
+  onNavigate,
 }) => {
   const renderBenefitIcon = (
     icon: 'trending' | 'link' | 'shield' | 'sprout'
@@ -63,7 +66,7 @@ export const FinalCTABanner: React.FC<FinalCTABannerProps> = ({
       </div>
 
       {/* Full-Width Deep Blue to Teal Final CTA Banner */}
-      <div className="final-cta-banner relative w-full rounded-t-[36px] sm:rounded-t-[48px] pt-12 sm:pt-14 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-10">
+      <div className="final-cta-banner relative w-full rounded-t-[36px] sm:rounded-t-[48px] pt-12 sm:pt-14 pb-24 sm:pb-28 px-4 sm:px-6 lg:px-10">
         {/* Subtle Low-Opacity Stylized Horizon at Footer Base */}
         <svg
           viewBox="0 0 1440 120"
@@ -216,29 +219,33 @@ export const FinalCTABanner: React.FC<FinalCTABannerProps> = ({
           </motion.div>
         </div>
 
-        {/* Discreet Brand & Ecosystem Attribution + Privacy Preferences */}
-        <footer className="relative z-10 max-w-[1480px] mx-auto mt-8 pt-4 border-t border-white/18 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-white/80">
-          <p>
-            ADIGO – Nền tảng thương mại và tiêu dùng số phát triển bởi{' '}
-            <a
-              href="https://organicvn.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-white hover:text-[#D9F99D] underline decoration-white/45 hover:decoration-white underline-offset-4 transition-colors"
-            >
-              Organic Việt Nam
-            </a>
-            .
-          </p>
-          {onOpenConsentSettings && (
-            <button
-              type="button"
-              onClick={onOpenConsentSettings}
-              className="text-white/85 hover:text-white underline underline-offset-4 cursor-pointer"
-            >
-              Tùy chọn cookie & quyền riêng tư
-            </button>
-          )}
+        {/* Footer Band: Brand Attribution, Privacy Preferences & Scannable QR Code */}
+        <footer className="relative z-10 max-w-[1480px] mx-auto mt-9 pt-6 border-t border-white/18 flex flex-col lg:flex-row items-center lg:items-end justify-between gap-6">
+          <div className="flex flex-col items-center lg:items-start gap-2 text-center lg:text-left text-[12px] sm:text-[12.5px] text-white/82">
+            <p className="leading-relaxed">
+              ADIGO – Nền tảng thương mại và tiêu dùng số phát triển bởi{' '}
+              <a
+                href="https://organicvn.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white hover:text-[#D9F99D] underline decoration-white/45 hover:decoration-white underline-offset-4 transition-colors"
+              >
+                Organic Việt Nam
+              </a>
+              .
+            </p>
+            {onOpenConsentSettings && (
+              <button
+                type="button"
+                onClick={onOpenConsentSettings}
+                className="min-h-[32px] inline-flex items-center text-white/82 hover:text-white underline decoration-white/35 hover:decoration-white underline-offset-4 transition-colors cursor-pointer"
+              >
+                Tùy chọn cookie & quyền riêng tư
+              </button>
+            )}
+          </div>
+
+          <FooterQrBlock onNavigate={onNavigate} />
         </footer>
       </div>
     </div>

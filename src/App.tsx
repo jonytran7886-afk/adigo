@@ -255,6 +255,7 @@ export default function App() {
               onPartnerCta={handleOpenPartnerRegistration}
               onExploreApp={() => scrollToSection('app')}
               onOpenConsentSettings={() => setConsentOpen(true)}
+              onNavigate={navigateToPath}
             />
           </main>
         </ProductDiscoveryModule>
