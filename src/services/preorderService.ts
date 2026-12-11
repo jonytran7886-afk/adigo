@@ -236,7 +236,8 @@ export async function submitPreorder(
       signal: AbortSignal.timeout(25000),
     });
 
-    if (!response.headers.get('Content-Type')?.includes('application/json')) {
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
       return {
         ok: false,
         error: 'API_UNAVAILABLE',

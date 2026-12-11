@@ -28,7 +28,7 @@ export const ConsentCheckbox: React.FC<ConsentCheckboxProps> = ({
           checked={checked}
           disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
-          className="mt-0.5 w-4 h-4 rounded border-[#B5CAE0] text-[#2F8E3B] focus:ring-[#398441] cursor-pointer shrink-0"
+          className="mt-0.5 w-4 h-4 rounded border-[#B5CAE0] accent-[#2F8E3B] text-[#2F8E3B] focus:ring-[#398441] cursor-pointer shrink-0"
         />
         <div className="text-xs text-[#2D445C] leading-relaxed">
           <label

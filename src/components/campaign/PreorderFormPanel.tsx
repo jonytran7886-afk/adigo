@@ -73,7 +73,7 @@ function createInitialValues(
     deliveryMethod:
       initialDeliveryMethod || config.deliveryOptions[0]?.value || 'Giao hàng tận nơi',
     note: '',
-    privacyAccepted: false,
+    privacyAccepted: true,
     companyWebsite: '',
   };
 }

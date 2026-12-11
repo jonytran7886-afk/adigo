@@ -62,6 +62,7 @@ async function startServer() {
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/preorders/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
       configured: isGoogleSheetsConfigured(),
@@ -93,8 +94,54 @@ async function startServer() {
       req.body,
       (rawIp || 'unknown').trim()
     );
+    res.setHeader('Cache-Control', 'no-store');
     res.status(result.statusCode).json(result.body);
   });
+
+  app.all('/api/preorders', (_req, res) => {
+    res.setHeader('Allow', 'POST');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(405).json({
+      ok: false,
+      error: 'METHOD_NOT_ALLOWED',
+      message: 'Chỉ hỗ trợ phương thức POST.',
+    });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).json({
+      ok: false,
+      error: 'NOT_FOUND',
+      message: 'Không tìm thấy API.',
+    });
+  });
+
+  app.use(
+    '/api',
+    (
+      err: { status?: number; type?: string },
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      const status =
+        err?.type === 'entity.too.large'
+          ? 413
+          : typeof err?.status === 'number' && err.status >= 400 && err.status < 600
+          ? err.status
+          : 400;
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(status).json({
+        ok: false,
+        error: status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_JSON',
+        message:
+          status === 413
+            ? 'Dữ liệu đặt trước quá dài.'
+            : 'Dữ liệu đặt trước không hợp lệ.',
+      });
+    }
+  );
 
   if (!IS_PROD) {
     if (IS_HMR_DISABLED) {
